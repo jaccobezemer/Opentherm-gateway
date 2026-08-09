@@ -1,0 +1,25 @@
+# Target — Seeed XIAO ESP32-S3
+CONFIG_IDF_TARGET="esp32s3"
+
+# Flash (XIAO ESP32-S3 heeft 8 MB)
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+
+# Partities
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# Webserver — WebSocket voor live OpenTherm-frames
+CONFIG_HTTPD_WS_SUPPORT=y
+CONFIG_LWIP_MAX_SOCKETS=16
+
+# Stack sizes
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# Timing: 1 ms tick zodat de OpenTherm-taak op milliseconde-niveau kan wachten.
+CONFIG_FREERTOS_HZ=1000
+
+# GPIO-ISR voor de OpenTherm-ontvangst moet in IRAM draaien.
+CONFIG_GPIO_CTRL_FUNC_IN_IRAM=y
+
+# Logging
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y

@@ -1,0 +1,59 @@
+menu "OpenTherm Gateway Configuration"
+
+config OTGW_HOSTNAME
+    string "Device hostname (mDNS/DHCP)"
+    default "otgw"
+    help
+        Bereikbaar als http://<hostname>.local zodra WiFi verbonden is.
+
+config OTGW_AP_SSID
+    string "Setup access point SSID"
+    default "OTGW-Setup"
+
+config OTGW_WIFI_SSID
+    string "Default WiFi SSID (empty = captive portal)"
+    default ""
+
+config OTGW_WIFI_PASSWORD
+    string "Default WiFi password"
+    default ""
+
+config OTGW_NTP_SERVER
+    string "NTP server address"
+    default "pool.ntp.org"
+
+config OTGW_TIMEZONE
+    string "Timezone POSIX string"
+    default "CET-1CEST,M3.5.0,M10.5.0/3"
+    help
+        Midden-Europese tijd met zomertijd.
+
+config OTGW_LOG_ENTRIES
+    int "Number of OpenTherm frames kept in the ring buffer"
+    range 32 2048
+    default 256
+    help
+        Elke entry kost 16 bytes RAM. 256 entries ≈ 2 minuten verkeer.
+
+config OTGW_INVERT_MASTER_IN
+    bool "Invert master input (response from boiler)"
+    default n
+    help
+        Standaard uit: de polariteit komt overeen met de bewezen Arduino-library
+        van Ihor Melnyk, die met deze DIYLess-adapters werkt. Zie je alleen maar
+        framing errors, dan is dit het eerste dat je omzet. Kan zonder
+        herflashen via /settings in de webinterface.
+
+config OTGW_INVERT_MASTER_OUT
+    bool "Invert master output (request to boiler)"
+    default n
+
+config OTGW_INVERT_SLAVE_IN
+    bool "Invert slave input (request from thermostat)"
+    default n
+
+config OTGW_INVERT_SLAVE_OUT
+    bool "Invert slave output (response to thermostat)"
+    default n
+
+endmenu
