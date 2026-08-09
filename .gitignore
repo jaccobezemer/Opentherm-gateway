@@ -17,3 +17,5 @@ sdkconfig.old
 # Python / test rommel (optioneel)
 .pytest_cache/
 __pycache__/
+
+CLAUDE.md
