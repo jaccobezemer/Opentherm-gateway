@@ -19,6 +19,11 @@
 //              (de bus + adapter inverteren onderweg), dus bit = !niveau
 // Klopt dat in jouw opstelling niet, dan zet je invert_in / invert_out om.
 
+// ── Protocoltiming — vastgelegd door de OpenTherm-specificatie ───────────────
+#define OT_HALF_BIT_US 500
+#define OT_BIT_US      (2 * OT_HALF_BIT_US)
+#define OT_FRAME_BITS  34   // startbit + 32 databits + stopbit
+
 typedef struct ot_phy_s *ot_phy_handle_t;
 
 typedef struct {

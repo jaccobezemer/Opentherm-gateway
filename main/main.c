@@ -52,9 +52,24 @@ void app_main(void)
     ot_log_init();
     ot_state_init();
 
+    // De opentherm-component kent geen pinnen of instellingen van zichzelf —
+    // die komen hiervandaan.
+    const settings_t *cfg = settings_get();
+    ot_gateway_config_t gw_cfg = {
+        .master_in          = OT_MASTER_IN_GPIO,
+        .master_out         = OT_MASTER_OUT_GPIO,
+        .slave_in           = OT_SLAVE_IN_GPIO,
+        .slave_out          = OT_SLAVE_OUT_GPIO,
+        .invert_master_in   = cfg->invert_master_in,
+        .invert_master_out  = cfg->invert_master_out,
+        .invert_slave_in    = cfg->invert_slave_in,
+        .invert_slave_out   = cfg->invert_slave_out,
+    };
+    ot_gateway_set_verbose(cfg->log_verbose);
+
     // OpenTherm eerst, WiFi daarna: de CV moet blijven werken ook als het
     // netwerk niet beschikbaar is.
-    ESP_ERROR_CHECK(ot_gateway_init());
+    ESP_ERROR_CHECK(ot_gateway_init(&gw_cfg));
     ESP_ERROR_CHECK(ot_gateway_start());
 
     ESP_ERROR_CHECK(wifi_manager_init(wifi_event_cb));

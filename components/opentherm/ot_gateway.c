@@ -1,9 +1,7 @@
 #include "ot_gateway.h"
-#include "hardware.h"
 #include "ot_log.h"
 #include "ot_proto.h"
 #include "ot_state.h"
-#include "settings.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -16,6 +14,7 @@ static const char *TAG = "ot_gw";
 static ot_phy_handle_t    s_master;   // richting ketel
 static ot_phy_handle_t    s_slave;    // richting thermostaat
 static ot_gateway_stats_t s_stats;
+static volatile bool      s_verbose;
 
 // Pauze-vlag voor de loopback-zelftest; de gateway-taak polt hem.
 static volatile bool s_paused;
@@ -47,7 +46,7 @@ static bool handle_frame(char dir, uint32_t raw)
 
     ot_state_update(&f);
 
-    if (settings_get()->log_verbose) {
+    if (s_verbose) {
         char val[64];
         ot_format_value(&f, val, sizeof(val));
         ESP_LOGI(TAG, "%c%08" PRIX32 "  %-14s %-28s %s",
@@ -99,13 +98,13 @@ static void ot_gateway_task(void *arg)
 
 // ── Publieke API ─────────────────────────────────────────────────────────────
 
-esp_err_t ot_gateway_init(void)
+esp_err_t ot_gateway_init(const ot_gateway_config_t *cfg)
 {
-    const settings_t *cfg = settings_get();
+    if (!cfg) return ESP_ERR_INVALID_ARG;
 
     ot_phy_config_t master_cfg = {
-        .in_gpio    = OT_MASTER_IN_GPIO,
-        .out_gpio   = OT_MASTER_OUT_GPIO,
+        .in_gpio    = cfg->master_in,
+        .out_gpio   = cfg->master_out,
         .invert_in  = cfg->invert_master_in,
         .invert_out = cfg->invert_master_out,
         .name       = "master",
@@ -114,13 +113,18 @@ esp_err_t ot_gateway_init(void)
     if (err != ESP_OK) return err;
 
     ot_phy_config_t slave_cfg = {
-        .in_gpio    = OT_SLAVE_IN_GPIO,
-        .out_gpio   = OT_SLAVE_OUT_GPIO,
+        .in_gpio    = cfg->slave_in,
+        .out_gpio   = cfg->slave_out,
         .invert_in  = cfg->invert_slave_in,
         .invert_out = cfg->invert_slave_out,
         .name       = "slave",
     };
     return ot_phy_new(&slave_cfg, &s_slave);
+}
+
+void ot_gateway_set_verbose(bool enabled)
+{
+    s_verbose = enabled;
 }
 
 esp_err_t ot_gateway_start(void)

@@ -5,7 +5,7 @@
 #include "sdkconfig.h"
 #include <string.h>
 
-#define LOG_CAPACITY CONFIG_OTGW_LOG_ENTRIES
+#define LOG_CAPACITY CONFIG_OT_LOG_ENTRIES
 
 static ot_log_entry_t    s_entries[LOG_CAPACITY];
 static uint32_t          s_next_seq;   // volgnummer van de volgende entry

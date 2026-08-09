@@ -620,6 +620,7 @@ static esp_err_t api_settings_post_handler(httpd_req_t *req)
         bool on = cJSON_IsTrue(verb);
         cJSON_Delete(root);
         settings_set_log_verbose(on);
+        ot_gateway_set_verbose(on);   // direct actief, geen herstart nodig
         httpd_resp_sendstr(req, on ? "Verbose logging aan." : "Verbose logging uit.");
         return ESP_OK;
     }

@@ -22,12 +22,7 @@
 // ── Optioneel: DS18B20 uit de kit ────────────────────────────────────────────
 #define OT_DS18B20_GPIO       GPIO_NUM_9    // D10 — 1-Wire (nog niet gebruikt)
 
-// ── OpenTherm bit-timing (vast door de protocolspecificatie) ─────────────────
-#define OT_HALF_BIT_US        500           // Manchester halve bit
-#define OT_BIT_US             (2 * OT_HALF_BIT_US)
-#define OT_FRAME_BITS         34            // startbit + 32 databits + stopbit
-
-// Een slave moet binnen 800 ms antwoorden; de master hertransmiteert elke ~1 s.
-#define OT_RESPONSE_TIMEOUT_MS 800
+// De protocoltiming (half-bit, framelengte, antwoordtimeout) staat niet hier
+// maar in de opentherm-component — dat is protocol, geen bord.
 
 #endif // HARDWARE_H

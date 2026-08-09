@@ -1,0 +1,10 @@
+menu "OpenTherm"
+
+config OT_LOG_ENTRIES
+    int "Number of OpenTherm frames kept in the ring buffer"
+    range 32 2048
+    default 256
+    help
+        Elke entry kost 16 bytes RAM. 256 entries is ongeveer 2 minuten verkeer.
+
+endmenu

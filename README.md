@@ -107,20 +107,28 @@ Twee manieren om het zeker te weten:
 ## Projectstructuur
 
 ```text
-main/
+components/opentherm/       # herbruikbare protocolcomponent, kent geen pinnen
+├── CMakeLists.txt
+├── Kconfig                 # CONFIG_OT_LOG_ENTRIES
+├── include/                # publieke headers
+├── ot_proto.c              # frames, pariteit, f8.8, data-ID tabel
+├── ot_phy.c                # RMT-zender + GPIO-ISR-ontvanger per poort
+├── ot_gateway.c            # pass-through state machine + zelftest
+├── ot_state.c              # laatst geziene waarde per data-ID
+└── ot_log.c                # ringbuffer met recente frames
+
+main/                       # de applicatie
 ├── main.c                  # entry point, opstartvolgorde, WiFi-callback
-├── hardware.h              # GPIO's en protocoltiming
-├── opentherm/
-│   ├── ot_proto.c/.h       # frames, pariteit, f8.8, data-ID tabel
-│   ├── ot_phy.c/.h         # RMT-zender + GPIO-ISR-ontvanger per poort
-│   └── ot_gateway.c/.h     # pass-through state machine + zelftest
-├── ot_state/               # laatst geziene waarde per data-ID
-├── ot_log/                 # ringbuffer met recente frames
+├── hardware.h              # alleen GPIO's
 ├── settings/               # NVS (namespace "otgw")
 ├── wifi/                   # wifi_manager, captive_portal, dns_hijack
 ├── time/                   # NTP + tijdzone
 └── ota/                    # webinterface, REST API, WebSocket, OTA
 ```
+
+De OpenTherm-laag is een zelfstandige component: pinnen en inversie komen via
+`ot_gateway_config_t` binnen vanuit `main`. Daardoor is hij zonder wijziging herbruikbaar in een
+volgend OpenTherm-project.
 
 ## Webinterface
 

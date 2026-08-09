@@ -1,5 +1,4 @@
 #include "ot_phy.h"
-#include "hardware.h"
 #include "driver/rmt_tx.h"
 #include "esp_attr.h"
 #include "esp_log.h"
