@@ -63,11 +63,7 @@ Alle pinnen staan in [`main/hardware.h`](main/hardware.h).
 
 ## Bedrading op breadboard
 
-```text
-   CV-ketel ──OT-bus── Master shield ──┐
-                                       ├── XIAO ESP32-S3
-Thermostaat ──OT-bus── Slave shield  ──┘
-```
+![Bedradingsschema: CV-ketel via het master shield en de thermostaat via het slave shield, beide naar de XIAO ESP32-S3](docs/bedrading.svg)
 
 Elk shield heeft drie paren pads: voeding, signaal en bus.
 

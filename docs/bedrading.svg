@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="340" viewBox="0 0 680 340" role="img" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title>Bedradingsschema OpenTherm-gateway</title>
+  <desc>De CV-ketel gaat via een tweedraads OpenTherm-bus naar het master shield, dat met D0 en D1 aan de XIAO ESP32-S3 hangt. De thermostaat gaat via een tweedraads bus naar het slave shield, dat aan D8 en D9 hangt. Beide shields krijgen 3V3 en GND van de XIAO.</desc>
+
+  <g>
+    <rect x="40" y="70" width="140" height="60" rx="6" fill="#444441" stroke="#888780" stroke-width="1.5"/>
+    <text x="110" y="96" text-anchor="middle" font-size="14" font-weight="500" fill="#F1EFE8">CV-ketel</text>
+    <text x="110" y="115" text-anchor="middle" font-size="12" fill="#D3D1C7">OpenTherm-klemmen</text>
+  </g>
+
+  <g>
+    <rect x="260" y="70" width="160" height="60" rx="6" fill="#085041" stroke="#5DCAA5" stroke-width="1.5"/>
+    <text x="340" y="96" text-anchor="middle" font-size="14" font-weight="500" fill="#E1F5EE">Master shield</text>
+    <text x="340" y="115" text-anchor="middle" font-size="12" fill="#9FE1CB">speelt thermostaat</text>
+  </g>
+
+  <g>
+    <rect x="40" y="250" width="140" height="60" rx="6" fill="#444441" stroke="#888780" stroke-width="1.5"/>
+    <text x="110" y="276" text-anchor="middle" font-size="14" font-weight="500" fill="#F1EFE8">Thermostaat</text>
+    <text x="110" y="295" text-anchor="middle" font-size="12" fill="#D3D1C7">OpenTherm</text>
+  </g>
+
+  <g>
+    <rect x="260" y="250" width="160" height="60" rx="6" fill="#085041" stroke="#5DCAA5" stroke-width="1.5"/>
+    <text x="340" y="276" text-anchor="middle" font-size="14" font-weight="500" fill="#E1F5EE">Slave shield</text>
+    <text x="340" y="295" text-anchor="middle" font-size="12" fill="#9FE1CB">speelt ketel</text>
+  </g>
+
+  <g>
+    <rect x="470" y="110" width="170" height="140" rx="6" fill="#3C3489" stroke="#AFA9EC" stroke-width="1.5"/>
+    <text x="555" y="141" text-anchor="middle" font-size="14" font-weight="500" fill="#EEEDFE">XIAO ESP32-S3</text>
+    <text x="555" y="171" text-anchor="middle" font-size="12" fill="#CECBF6">D0 in &#183; D1 uit</text>
+    <text x="555" y="206" text-anchor="middle" font-size="12" fill="#CECBF6">D8 in &#183; D9 uit</text>
+    <text x="555" y="235" text-anchor="middle" font-size="12" fill="#CECBF6">3V3 &#183; GND</text>
+  </g>
+
+  <line x1="180" y1="100" x2="260" y2="100" stroke="#888780" stroke-width="2"/>
+  <text x="220" y="92" text-anchor="middle" font-size="12" fill="#888780">OT-bus</text>
+
+  <line x1="180" y1="280" x2="260" y2="280" stroke="#888780" stroke-width="2"/>
+  <text x="220" y="272" text-anchor="middle" font-size="12" fill="#888780">OT-bus</text>
+
+  <polyline points="420,100 440,100 440,165 470,165" fill="none" stroke="#1D9E75" stroke-width="2"/>
+  <polyline points="420,280 450,280 450,205 470,205" fill="none" stroke="#1D9E75" stroke-width="2"/>
+</svg>
