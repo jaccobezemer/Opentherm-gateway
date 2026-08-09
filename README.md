@@ -65,40 +65,37 @@ Alle pinnen staan in [`main/hardware.h`](main/hardware.h).
 
 ![Bedradingsschema: CV-ketel via het master shield en de thermostaat via het slave shield, beide naar de XIAO ESP32-S3](docs/bedrading.svg)
 
-Elk shield heeft drie paren pads: voeding, signaal en bus.
+> **Pas op: twee verschillende "D"-nummeringen.** De opdruk op de shields verwijst naar de pinnen
+> van de **WeMos D1 mini** waar ze normaal op stapelen. De pinnamen in de tabel hieronder zijn die
+> van de **XIAO ESP32-S3**. `D6` op het shield is dus iets heel anders dan `D6` op de XIAO — die
+> laatste is GPIO43, je UART TX, waar je vanaf moet blijven.
 
-| Shield-pad | XIAO-pin | GPIO | Define |
-|---|---|---|---|
-| Master · voeding | 3V3 en GND | — | — |
-| Master · MCU-ingang | D0 | 1 | `OT_MASTER_IN_GPIO` |
-| Master · MCU-uitgang | D1 | 2 | `OT_MASTER_OUT_GPIO` |
-| Master · B1/B2 | — | — | naar de **ketel** |
-| Slave · voeding | 3V3 en GND | — | — |
-| Slave · MCU-ingang | D8 | 7 | `OT_SLAVE_IN_GPIO` |
-| Slave · MCU-uitgang | D9 | 8 | `OT_SLAVE_OUT_GPIO` |
-| Slave · busklemmen | — | — | naar de **thermostaat** |
+De richting staat op de print: bij elke signaalpad staat een pijl. **Pijl naar binnen** betekent
+dat de microcontroller daar leest, **pijl naar buiten** dat hij daar stuurt.
+
+| Opdruk op het shield | Pijl | XIAO-pin | GPIO | Define |
+|---|---|---|---|---|
+| Master · `D2` | in | D0 | 1 | `OT_MASTER_IN_GPIO` |
+| Master · `D1` | uit | D1 | 2 | `OT_MASTER_OUT_GPIO` |
+| Master · `VCC` / `GND` | — | 3V3 / GND | — | — |
+| Master · `B1` / `B2` | — | — | — | naar de **ketel** |
+| Slave · `D6` | in | D8 | 7 | `OT_SLAVE_IN_GPIO` |
+| Slave · `D7` | uit | D9 | 8 | `OT_SLAVE_OUT_GPIO` |
+| Slave · `VCC` / `GND` | — | 3V3 / GND | — | — |
+| Slave · schroefklem | — | — | — | naar de **thermostaat** |
+
+Dat de master-pad `D1` naar XIAO-pin `D1` gaat is toeval, geen naamovereenkomst.
+
+Deze opdruk komt overeen met de officiële voorbeeldsketch van de gateway, die voor de master
+`mIn = GPIO4` (D1-mini pin D2) en `mOut = GPIO5` (D1) gebruikt, en voor de slave `sIn = GPIO12`
+(D6) en `sOut = GPIO13` (D7).
 
 De OpenTherm-bus is polariteitsvrij: B1/B2 mag je omdraaien.
 
-### De IN/OUT-labels zijn dubbelzinnig
-
-Dit is de valkuil bij het bedraden. DIYLess schrijft *"(IN, OUT) - for connecting microcontroller
-input, output pins"*, dus IN naar de MCU-ingang. Maar de
-[ESPHome-documentatie](https://esphome.io/components/opentherm/) waarschuwt dat de meeste adapters
-hun pinnen juist ten opzichte van zichzelf labelen, waarbij de `in` van de adapter de `out` van de
-microcontroller wordt. Welke conventie DIYLess aanhoudt is uit de documentatie niet hard vast te
-stellen.
-
-Twee manieren om het zeker te weten:
-
-1. **Via de header.** De shields stapelen op een WeMos D1 mini, en de officiële voorbeeldsketch
-   gebruikt voor de master `mIn = GPIO4` (D1-mini pin **D2**) en `mOut = GPIO5` (pin **D1**), voor
-   de slave `sIn = GPIO12` (**D6**) en `sOut = GPIO13` (**D7**). Meet met een doorbelmeter welke
-   pad op welke headerpin uitkomt — dat is sluitend.
-2. **Empirisch.** Verkeerd om aansluiten beschadigt niets zolang je op 3V3 zit, maar dan sturen
-   twee uitgangen tegen elkaar in. Zet tijdens het uitproberen **330 Ω in serie** in beide
-   signaaldraden; dat begrenst de stroom tot ~10 mA. Zie je uitsluitend framing errors op
-   `/monitor`, draai dan de twee signaaldraden van dat shield om.
+Twijfel je toch over de richting, dan kost verkeerd aansluiten niets zolang je op 3V3 zit, maar
+dan sturen twee uitgangen tegen elkaar in. Zet tijdens het uitproberen **330 Ω in serie** in beide
+signaaldraden; dat begrenst de stroom tot ~10 mA. Zie je uitsluitend framing errors op `/monitor`,
+draai dan de twee signaaldraden van dat shield om.
 
 ## Projectstructuur
 
