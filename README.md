@@ -32,6 +32,12 @@ De kit is verkrijgbaar als [ESP32/ESP8266 OpenTherm
 Gateway](https://diyless.com/product/esp8266-opentherm-gateway). Die wordt geleverd met een WeMos
 D1 mini expansion shield; met een XIAO draad je de vier signaallijnen los.
 
+<img src="docs/xiao-esp32s3.jpg" alt="Seeed XIAO ESP32-S3 met losse WiFi-antenne" width="320">
+
+De antenne moet je zelf op het U.FL-connectortje klikken — zonder antenne haalt het bord nauwelijks
+bereik. Waar dat connectortje zit, en waar de RESET- en BOOT-knop zitten, staat in het
+[aanduidingsschema](docs/xiao-esp32s3-aanduidingen.jpg).
+
 > **Voed de shields met 3V3, niet met 5 V.** DIYLess schrijft: *"depending on your microcontroller
 > you can power up it with 3.3v or 5v"*. De XIAO ESP32-S3 is niet 5V-tolerant — op 5 V zet de
 > uitgang van het shield 5 V op een GPIO en is de XIAO waarschijnlijk stuk. Gebruik de 3V3-pin.
@@ -60,6 +66,12 @@ Niet gebruiken: GPIO3 (D2, strapping/JTAG), GPIO43/44 (D6/D7, UART-console), GPI
 GPIO5/6 (D4/D5) zijn vrijgehouden voor I2C.
 
 Alle pinnen staan in [`main/hardware.h`](main/hardware.h).
+
+![Pinout van de Seeed XIAO ESP32-S3: D0=GPIO1, D1=GPIO2, D8=GPIO7, D9=GPIO8, D6=GPIO43 (UART TX), D7=GPIO44 (UART RX)](docs/xiao-esp32s3-pinout.jpg)
+
+Let op de nummering: de opdruk `D<n>` op het bord loopt **niet** gelijk met `GPIO<n>`. `D8` is
+GPIO7 en `D9` is GPIO8, terwijl `D6` en `D7` juist GPIO43 en GPIO44 zijn — dat is de seriële
+console. De voedingspinnen (5V, GND, 3V3) zitten rechtsboven, aan de kant van de USB-connector.
 
 ## Bedrading op breadboard
 
