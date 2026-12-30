@@ -57,6 +57,29 @@ static void add_f88(cJSON *o, const char *key, uint8_t id)
     }
 }
 
+// Een oud debiet is misleidend: de kraan kan allang dicht zijn.
+#define FLOW_MAX_AGE_MS (60 * 1000)
+
+static void add_dhw_flow(cJSON *o)
+{
+    float    v;
+    uint32_t age_ms;
+    if (ot_state_get_float(OT_ID_DHW_FLOW_RATE, &v, &age_ms) && age_ms < FLOW_MAX_AGE_MS) {
+        cJSON_AddNumberToObject(o, "dhw_flow", roundf(v * 100.0f) / 100.0f);
+    }
+}
+
+static const char *flow_state_name(void)
+{
+    switch (ot_gateway_get_dhw_flow_state()) {
+    case OT_FLOW_WAITING:     return "waiting";
+    case OT_FLOW_OK:          return "ok";
+    case OT_FLOW_UNSUPPORTED: return "unsupported";
+    case OT_FLOW_NO_ANSWER:   return "no_answer";
+    default:                  return "off";
+    }
+}
+
 static void add_u16(cJSON *o, const char *key, uint8_t id)
 {
     uint16_t v;
@@ -81,6 +104,8 @@ static char *build_status_json(void)
     add_f88(root, "boiler",          OT_ID_BOILER_TEMP);
     add_f88(root, "ret",             OT_ID_RETURN_TEMP);
     add_f88(root, "dhw_temp",        OT_ID_DHW_TEMP);
+    add_dhw_flow(root);
+    cJSON_AddStringToObject(root, "dhw_flow_poll", flow_state_name());
     add_f88(root, "outside",         OT_ID_OUTSIDE_TEMP);
     add_f88(root, "room",            OT_ID_ROOM_TEMP);
     add_f88(root, "room_setpoint",   OT_ID_ROOM_SETPOINT);
@@ -262,7 +287,8 @@ static esp_err_t status_get_handler(httpd_req_t *req)
         "<script>"
         "const TILES=[['setpoint','CV setpoint','\\u00b0C'],['boiler','Aanvoer','\\u00b0C'],"
         "['ret','Retour','\\u00b0C'],['modulation','Modulatie','%'],"
-        "['dhw_temp','Warm water','\\u00b0C'],['pressure','Waterdruk','bar'],"
+        "['dhw_temp','Warm water','\\u00b0C'],['dhw_flow','Tapwaterdebiet','l/min'],"
+        "['pressure','Waterdruk','bar'],"
         "['room','Kamer','\\u00b0C'],['room_setpoint','Kamer setpoint','\\u00b0C'],"
         "['outside','Buiten','\\u00b0C'],['dhw_setpoint','WW setpoint','\\u00b0C'],"
         "['max_ch_setpoint','Max CV','\\u00b0C'],['max_modulation','Max modulatie','%']];"
@@ -319,13 +345,14 @@ static esp_err_t monitor_get_handler(httpd_req_t *req)
         "th{text-align:left;color:#888;font-weight:normal;padding:6px 8px;"
         "position:sticky;top:0;background:#1a1a2e}"
         "td{padding:4px 8px;border-top:1px solid #2a2a3e;white-space:nowrap}"
-        ".T{color:#00aa44}.B{color:#4a9eff}"
+        ".T{color:#00aa44}.B{color:#4a9eff}.G{color:#ff8800}"
         ".wrap{overflow-x:auto}"
         "label{font-size:14px;color:#aaa;margin-right:14px}"
         "</style></head><body>"
         "<a class='back' href='/'>&larr; Terug</a>"
         "<h1>Monitor</h1>"
         "<p class='meta'>T = thermostaat &rarr; ketel &bull; B = ketel &rarr; thermostaat"
+        " &bull; G = eigen vraag van de gateway en het antwoord"
         " &bull; <a href='/log.csv' style='color:#00aa44'>download CSV</a></p>"
         "<p><label><input type='checkbox' id='pause'> Pauzeer</label>"
         "<label><input type='checkbox' id='hide0'> Verberg Status (ID 0)</label></p>"
@@ -493,6 +520,15 @@ static esp_err_t settings_page_get_handler(httpd_req_t *req)
         "Wordt actief na herstart.</p>"
         "<p class='msg' id='m2'></p></div>"
 
+        "<div class='box'><h2>Tapwaterdebiet</h2>"
+        "<label><input type='checkbox' id='flow'>Zelf bij de ketel opvragen</label>"
+        "<button onclick='saveFlow()'>Opslaan</button>"
+        "<p class='note'>&#9432; De gateway stuurt dan af en toe een eigen leesvraag (ID 19) naar de "
+        "ketel, tussen de verzoeken van de thermostaat door. Zet dit uit als de thermostaat "
+        "communicatiefouten geeft. Direct actief.</p>"
+        "<p class='note' id='fs'></p>"
+        "<p class='msg' id='m6'></p></div>"
+
         "<div class='box'><h2>Logging</h2>"
         "<label><input type='checkbox' id='verb'>Elk frame naar de seri&euml;le monitor</label>"
         "<button onclick='saveVerbose()'>Opslaan</button>"
@@ -515,10 +551,17 @@ static esp_err_t settings_page_get_handler(httpd_req_t *req)
         "async function post(body){const r=await fetch('/api/settings',{method:'POST',"
         "headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});"
         "return[r.ok,await r.text()]}"
+        "const FS={off:'uit',waiting:'wacht op antwoord van de ketel',ok:'ketel geeft antwoord',"
+        "unsupported:'niet ondersteund door de ketel, opvragen gestopt',"
+        "no_answer:'geen antwoord van de ketel, elke 10 minuten een nieuwe poging'};"
+        "async function flowState(){try{const d=await(await fetch('/api/status')).json();"
+        "$('fs').textContent='Status: '+(FS[d.dhw_flow_poll]||'-')}catch(e){}"
+        "setTimeout(flowState,3000)}"
+        "flowState();"
         "fetch('/api/settings').then(r=>r.json()).then(d=>{"
         "$('ssid').value=d.ssid;$('imi').checked=d.invert_master_in;"
         "$('imo').checked=d.invert_master_out;$('isi').checked=d.invert_slave_in;"
-        "$('iso').checked=d.invert_slave_out;$('verb').checked=d.log_verbose});"
+        "$('iso').checked=d.invert_slave_out;$('verb').checked=d.log_verbose;$('flow').checked=d.dhw_flow_poll});"
         "async function saveWifi(){const[ok,t]=await post({ssid:$('ssid').value,password:$('pass').value});"
         "show($('m1'),t,ok)}"
         "async function saveInvert(){const[ok,t]=await post({invert_master_in:$('imi').checked,"
@@ -526,6 +569,8 @@ static esp_err_t settings_page_get_handler(httpd_req_t *req)
         "invert_slave_out:$('iso').checked});show($('m2'),t,ok)}"
         "async function saveVerbose(){const[ok,t]=await post({log_verbose:$('verb').checked});"
         "show($('m3'),t,ok)}"
+        "async function saveFlow(){const[ok,t]=await post({dhw_flow_poll:$('flow').checked});"
+        "show($('m6'),t,ok)}"
         "async function factoryReset(){if(!confirm('Alle instellingen wissen?'))return;"
         "const[ok,t]=await post({factory_reset:true});show($('m5'),t,ok)}"
         "async function selftest(btn){btn.disabled=true;show($('m4'),'Bezig...',true);"
@@ -547,6 +592,7 @@ static esp_err_t api_settings_get_handler(httpd_req_t *req)
     cJSON_AddBoolToObject(root, "invert_slave_in",   s->invert_slave_in);
     cJSON_AddBoolToObject(root, "invert_slave_out",  s->invert_slave_out);
     cJSON_AddBoolToObject(root, "log_verbose",       s->log_verbose);
+    cJSON_AddBoolToObject(root, "dhw_flow_poll",     s->dhw_flow_poll);
 
     char *json = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
@@ -626,6 +672,16 @@ static esp_err_t api_settings_post_handler(httpd_req_t *req)
         settings_set_log_verbose(on);
         ot_gateway_set_verbose(on);   // direct actief, geen herstart nodig
         httpd_resp_sendstr(req, on ? "Verbose logging aan." : "Verbose logging uit.");
+        return ESP_OK;
+    }
+
+    cJSON *flow = cJSON_GetObjectItem(root, "dhw_flow_poll");
+    if (cJSON_IsBool(flow)) {
+        bool on = cJSON_IsTrue(flow);
+        cJSON_Delete(root);
+        settings_set_dhw_flow_poll(on);
+        ot_gateway_set_dhw_flow_poll(on);   // direct actief, geen herstart nodig
+        httpd_resp_sendstr(req, on ? "Opvragen aan." : "Opvragen uit.");
         return ESP_OK;
     }
 

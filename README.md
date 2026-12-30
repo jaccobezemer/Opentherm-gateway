@@ -12,7 +12,10 @@ meelezen via een webinterface.
 - **Monitor mode** — elk frame wordt byte-voor-byte doorgegeven. De thermostaat blijft volledig
   de baas over je CV; er wordt niets aangepast.
 - **Live statuspagina** — vlam, CV, warm water, setpoint, aanvoer- en retourtemperatuur,
-  modulatie, waterdruk, buitentemperatuur. Via WebSocket, elke seconde bijgewerkt.
+  modulatie, waterdruk, buitentemperatuur, tapwaterdebiet. Via WebSocket, elke seconde bijgewerkt.
+  Een waarde verschijnt pas als de thermostaat erom vraagt en de ketel hem levert.
+- **Tapwaterdebiet opvragen** (optioneel, standaard uit) — de gateway vraagt het debiet dan zelf bij
+  de ketel op, zie [Tapwaterdebiet](#tapwaterdebiet).
 - **Framemonitor** — alle frames in `T80190000` / `B40190BE7`-formaat, met gedecodeerd
   berichttype, data-ID en waarde. Pauzeerbaar, filterbaar, downloadbaar als CSV.
 - **Hardware-getimede transmissie** — zenden gebeurt via de RMT-peripheral, dus zonder busy-wait
@@ -155,7 +158,7 @@ volgend OpenTherm-project.
 |---|---|
 | `/` | statuspagina met live waarden en busstatistieken |
 | `/monitor` | live framelijst, gedecodeerd |
-| `/settings` | WiFi, signaalinversie, verbose logging, zelftest, fabrieksreset |
+| `/settings` | WiFi, signaalinversie, tapwaterdebiet opvragen, verbose logging, zelftest, fabrieksreset |
 | `/update` | firmware uploaden |
 | `/log.csv` | ringbuffer als CSV |
 | `/api/status` | huidige status als JSON |
@@ -163,6 +166,24 @@ volgend OpenTherm-project.
 | `/api/settings` | GET/POST instellingen |
 | `/api/selftest` | POST — loopback-zelftest |
 | `/ws` | WebSocket, elke seconde de status |
+
+## Tapwaterdebiet
+
+Een thermostaat vraagt het tapwaterdebiet (data-ID 19) meestal niet op. Zet je op `/settings` *Zelf
+bij de ketel opvragen* aan, dan doet de gateway dat zelf:
+
+- De frames tussen thermostaat en ketel blijven ongewijzigd. De eigen vraag komt er los tussen,
+  alleen direct na een afgeronde uitwisseling en als de thermostaat dan stil is.
+- Hooguit elke 10 seconden, en elke 3 seconden zolang de ketel warm water maakt.
+- Alleen lezen. Het antwoord gaat niet naar de thermostaat.
+- Antwoordt de ketel drie keer `Unknown-DataId`, dan stopt het opvragen tot je de instelling opnieuw
+  opslaat of herstart. Komt er drie keer geen antwoord, dan volgt elke 10 minuten een nieuwe poging.
+
+Op `/monitor` staan deze frames als `G`. Een debiet ouder dan een minuut wordt niet meer getoond.
+
+Of je ketel het debiet doorgeeft, hangt van het model af. Begint de thermostaat met deze instelling aan
+communicatiefouten te geven, zet hem dan uit: een eigen vraag kan een verzoek van de thermostaat kort
+ophouden.
 
 ## Bouwen
 

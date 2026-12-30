@@ -44,7 +44,8 @@ static void load_defaults(void)
     s_settings.invert_slave_out = false;
 #endif
 
-    s_settings.log_verbose = false;
+    s_settings.log_verbose   = false;
+    s_settings.dhw_flow_poll = false;
 }
 
 static void load_bool(nvs_handle_t h, const char *key, bool *out)
@@ -72,6 +73,7 @@ static void load_from_nvs(void)
     load_bool(h, "inv_s_in",  &s_settings.invert_slave_in);
     load_bool(h, "inv_s_out", &s_settings.invert_slave_out);
     load_bool(h, "log_verb",  &s_settings.log_verbose);
+    load_bool(h, "flow_poll", &s_settings.dhw_flow_poll);
 
     nvs_close(h);
 }
@@ -175,6 +177,26 @@ esp_err_t settings_set_log_verbose(bool enabled)
 
     xSemaphoreGive(s_mutex);
     ESP_LOGI(TAG, "Verbose logging: %s", enabled ? "aan" : "uit");
+    return ret;
+}
+
+esp_err_t settings_set_dhw_flow_poll(bool enabled)
+{
+    if (!s_initialized) return ESP_ERR_INVALID_STATE;
+    xSemaphoreTake(s_mutex, portMAX_DELAY);
+
+    s_settings.dhw_flow_poll = enabled;
+
+    nvs_handle_t h;
+    esp_err_t ret = nvs_open(NVS_NS, NVS_READWRITE, &h);
+    if (ret == ESP_OK) {
+        nvs_set_u8(h, "flow_poll", enabled);
+        nvs_commit(h);
+        nvs_close(h);
+    }
+
+    xSemaphoreGive(s_mutex);
+    ESP_LOGI(TAG, "Tapwaterdebiet opvragen: %s", enabled ? "aan" : "uit");
     return ret;
 }
 

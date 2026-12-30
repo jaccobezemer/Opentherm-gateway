@@ -16,7 +16,9 @@
 //   thermostaat ──► slave-shield ──► [ESP] ──► master-shield ──► ketel
 //               ◄──              ◄──      ◄──
 //
-// In v1 wordt elk frame ONGEWIJZIGD doorgegeven. Er wordt alleen meegelezen.
+// Elk frame tussen thermostaat en ketel wordt ONGEWIJZIGD doorgegeven. Alleen als
+// ot_gateway_set_dhw_flow_poll() aan staat, stelt de gateway daarnaast zelf een
+// leesvraag aan de ketel, in de stilte tussen twee verzoeken van de thermostaat.
 
 // Een slave moet binnen 800 ms antwoorden; de master hertransmiteert elke ~1 s.
 #define OT_RESPONSE_TIMEOUT_MS 800
@@ -26,7 +28,17 @@ typedef struct {
     uint32_t responses;          // van de ketel ontvangen en teruggestuurd
     uint32_t response_timeouts;  // ketel antwoordde niet binnen de tijd
     uint32_t parity_errors;      // frames met pariteitsfout (niet doorgestuurd)
+    uint32_t own_queries;        // eigen vragen naar het tapwaterdebiet
+    uint32_t own_replies;        // geldige antwoorden daarop
 } ot_gateway_stats_t;
+
+typedef enum {
+    OT_FLOW_OFF = 0,
+    OT_FLOW_WAITING,       // aan, nog geen uitsluitsel van de ketel
+    OT_FLOW_OK,            // ketel kent data-ID 19
+    OT_FLOW_UNSUPPORTED,   // ketel antwoordt Unknown-DataId; opvragen gestopt
+    OT_FLOW_NO_ANSWER,     // geen bruikbaar antwoord; elke 10 minuten opnieuw
+} ot_flow_state_t;
 
 // Bordafhankelijke configuratie. De component kent geen pinnen of instellingen
 // van zichzelf; de applicatie geeft ze door.
@@ -48,6 +60,13 @@ esp_err_t ot_gateway_start(void);
 // Elk doorgegeven frame naar de seriële monitor loggen (luidruchtig: ~2 Hz).
 // Mag op elk moment omgezet worden.
 void ot_gateway_set_verbose(bool enabled);
+
+// Zelf periodiek het tapwaterdebiet (data-ID 19) bij de ketel opvragen. Standaard
+// uit. Alleen lezen; het antwoord komt in ot_state en gaat niet naar de
+// thermostaat. Mag op elk moment omgezet worden; aanzetten begint opnieuw met
+// proberen.
+void            ot_gateway_set_dhw_flow_poll(bool enabled);
+ot_flow_state_t ot_gateway_get_dhw_flow_state(void);
 
 void ot_gateway_get_stats(ot_gateway_stats_t *out);
 void ot_gateway_get_phy_stats(ot_phy_stats_t *out_master, ot_phy_stats_t *out_slave);

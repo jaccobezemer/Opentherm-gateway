@@ -16,7 +16,8 @@ typedef struct {
     uint32_t seq;
     int64_t  ts_us;      // esp_timer_get_time() bij ontvangst
     uint32_t raw;
-    char     dir;        // 'T' = thermostaat -> ketel, 'B' = ketel -> thermostaat
+    char     dir;        // 'T' = thermostaat -> ketel, 'B' = ketel -> thermostaat,
+                         // 'G' = eigen vraag van de gateway en het antwoord erop
     bool     parity_ok;
 } ot_log_entry_t;
 

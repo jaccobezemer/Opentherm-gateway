@@ -70,6 +70,7 @@ void app_main(void)
         .invert_slave_out   = cfg->invert_slave_out,
     };
     ot_gateway_set_verbose(cfg->log_verbose);
+    ot_gateway_set_dhw_flow_poll(cfg->dhw_flow_poll);
 
     // OpenTherm eerst, WiFi daarna: de CV moet blijven werken ook als het
     // netwerk niet beschikbaar is.

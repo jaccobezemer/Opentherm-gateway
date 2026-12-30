@@ -22,6 +22,10 @@ typedef struct {
 
     // Elk doorgegeven frame naar de seriële monitor loggen (luidruchtig: ~2 Hz).
     bool log_verbose;
+
+    // Zelf het tapwaterdebiet bij de ketel opvragen. Standaard uit: dan stuurt
+    // de gateway niets uit zichzelf.
+    bool dhw_flow_poll;
 } settings_t;
 
 esp_err_t         settings_init(void);
@@ -29,4 +33,5 @@ const settings_t *settings_get(void);
 esp_err_t         settings_set_wifi(const char *ssid, const char *password);
 esp_err_t         settings_set_invert(bool master_in, bool master_out, bool slave_in, bool slave_out);
 esp_err_t         settings_set_log_verbose(bool enabled);
+esp_err_t         settings_set_dhw_flow_poll(bool enabled);
 esp_err_t         settings_reset(void);
