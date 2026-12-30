@@ -1,8 +1,10 @@
-# Target — Seeed XIAO ESP32-S3
+# Target — LilyGO T7-S3 (ESP32-S3-WROOM-1-N16R8)
 CONFIG_IDF_TARGET="esp32s3"
 
-# Flash (XIAO ESP32-S3 heeft 8 MB)
-CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+# Flash (T7-S3 heeft 16 MB)
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+
+# De 8 MB PSRAM van de T7-S3 staat bewust uit: de gateway heeft hem niet nodig.
 
 # Partities
 CONFIG_PARTITION_TABLE_CUSTOM=y

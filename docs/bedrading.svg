@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="340" viewBox="0 0 680 340" role="img" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
   <title>Bedradingsschema OpenTherm-gateway</title>
-  <desc>De CV-ketel gaat via een tweedraads OpenTherm-bus naar het master shield, dat met D0 en D1 aan de XIAO ESP32-S3 hangt. De thermostaat gaat via een tweedraads bus naar het slave shield, dat aan D8 en D9 hangt. Beide shields krijgen 3V3 en GND van de XIAO.</desc>
+  <desc>De CV-ketel gaat via een tweedraads OpenTherm-bus naar het master shield, dat met GPIO13 en GPIO14 aan de LilyGO T7-S3 hangt. De thermostaat gaat via een tweedraads bus naar het slave shield, dat aan GPIO18 en GPIO8 hangt. Beide shields krijgen 3V3 en GND van de T7-S3.</desc>
 
   <g>
     <rect x="40" y="70" width="140" height="60" rx="6" fill="#444441" stroke="#888780" stroke-width="1.5"/>
@@ -28,9 +28,9 @@
 
   <g>
     <rect x="470" y="110" width="170" height="140" rx="6" fill="#3C3489" stroke="#AFA9EC" stroke-width="1.5"/>
-    <text x="555" y="141" text-anchor="middle" font-size="14" font-weight="500" fill="#EEEDFE">XIAO ESP32-S3</text>
-    <text x="555" y="171" text-anchor="middle" font-size="12" fill="#CECBF6">D0 in &#183; D1 uit</text>
-    <text x="555" y="206" text-anchor="middle" font-size="12" fill="#CECBF6">D8 in &#183; D9 uit</text>
+    <text x="555" y="141" text-anchor="middle" font-size="14" font-weight="500" fill="#EEEDFE">LilyGO T7-S3</text>
+    <text x="555" y="171" text-anchor="middle" font-size="12" fill="#CECBF6">13 in &#183; 14 uit</text>
+    <text x="555" y="206" text-anchor="middle" font-size="12" fill="#CECBF6">18 in &#183; 8 uit</text>
     <text x="555" y="235" text-anchor="middle" font-size="12" fill="#CECBF6">3V3 &#183; GND</text>
   </g>
 

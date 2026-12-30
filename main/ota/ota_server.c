@@ -495,7 +495,7 @@ static esp_err_t settings_page_get_handler(httpd_req_t *req)
         "<p class='msg' id='m3'></p></div>"
 
         "<div class='box'><h2>Loopback-zelftest</h2>"
-        "<p class='note' style='margin-top:0'>Verbind OT_MASTER_OUT (D1) met OT_SLAVE_IN (D8) "
+        "<p class='note' style='margin-top:0'>Verbind OT_MASTER_OUT (GPIO14) met OT_SLAVE_IN (GPIO18) "
         "met een draadje, met de thermostaat losgekoppeld. Er worden 8 frames verstuurd en "
         "teruggelezen.</p>"
         "<button onclick='selftest(this)'>Test uitvoeren</button>"
