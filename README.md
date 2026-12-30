@@ -227,3 +227,12 @@ direct om te bevestigen dat de installatie zelf in orde is.
 - [Ihor Melnyk](https://ihormelnyk.com/opentherm_library) — OpenTherm Arduino-library; de
   bit-timing en signaalpolariteit in dit project zijn daarvan afgeleid.
 - [DIYLESS](https://diyless.com) — de OpenTherm-adaptershields.
+
+## Licentie
+
+Copyright 2026 Jacco Bezemer. Uitgebracht onder de [Mozilla Public License 2.0](LICENSE).
+
+De componenten in `managed_components/` (cJSON en mDNS) worden bij het bouwen opgehaald en houden hun
+eigen licentie.
+
+Gebruik op eigen risico: er is geen garantie, zie de licentietekst.
