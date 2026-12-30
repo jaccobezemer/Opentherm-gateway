@@ -1,5 +1,8 @@
 # OpenTherm Gateway
 
+![DEVICE: LILYGO T7-S3](https://img.shields.io/badge/DEVICE-LILYGO%20T7--S3-8A2BE2) ![MCU: ESP32-S3](https://img.shields.io/badge/MCU-ESP32--S3-8A2BE2)
+![OS: FreeRTOS](https://img.shields.io/badge/OS-FreeRTOS-green) ![SDK: ESP-IDF v5.x](https://img.shields.io/badge/SDK-ESP--IDF%20v5.x-blue) ![PROTOCOL: OpenTherm](https://img.shields.io/badge/PROTOCOL-OpenTherm-orange)
+
 In-line OpenTherm-gateway op een **LilyGO T7-S3** met ESP-IDF. Hangt tussen je
 OpenTherm-thermostaat en je CV-ketel, geeft al het verkeer **ongewijzigd** door en laat je
 meelezen via een webinterface.
